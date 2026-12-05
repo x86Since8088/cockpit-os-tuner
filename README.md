@@ -1,8 +1,12 @@
 # cockpit-tuner
 
-A read-only Cockpit plugin framework for browsing system-tuning **setting schemas**
-and **profiles**, and comparing them against **live**, **persistent**, and
-**historical** values on this machine.
+A Cockpit plugin for browsing system-tuning **setting schemas** and
+**profiles**, and comparing them against **live**, **persistent**, and
+**historical** values on this machine. Anyone can browse and compare (that view
+is read-only). A user with administrative access can also **apply** a new value
+to a setting that declares an `edit` descriptor and **undo** it later: every
+apply is journaled and revertible. Nothing is changed without that explicit
+action.
 
 ## Design
 
@@ -100,15 +104,24 @@ observer.
 
 ## Install
 
-User-level (no root, current setup — symlinked):
+On a fresh Ubuntu 26.04 host with Cockpit installed:
 
-```
-ln -sfn /home/eddie/Documents/ClaudeSystem/cockpit-tuner ~/.local/share/cockpit/tuner
+```bash
+sudo apt-get update && sudo apt-get install -y git
+git clone https://github.com/x86Since8088/cockpit-os-tuner
+cd cockpit-os-tuner
+sudo ./deploy.sh
 ```
 
-Log out/in to Cockpit at https://localhost:9090 → "System Tuner" in the menu.
-System-wide instead: copy the directory to `/usr/share/cockpit/tuner`.
-Uninstall: remove the symlink/directory.
+This copies a self-sustaining install to `/opt/cockpit-tuner` and links it into
+`/usr/share/cockpit/tuner`. Reload Cockpit at `https://localhost:9090` (log out
+and in to pick up the menu entry) and open "System Tuner". Add
+`--with-timer` to also place the hourly snapshot units (see below). Uninstall
+with `sudo ./deploy.sh --uninstall` (or `--remove` to delete the deployed tree).
+
+**Development install:** `sudo ./install.sh` links the page straight into your
+checkout (edits show on reload). A per-user link also works without root:
+`ln -sfn "$PWD" ~/.local/share/cockpit/tuner` from the checkout.
 
 ## Installing and deploying
 
@@ -172,8 +185,8 @@ else is not.
 
 ```
 /opt/cockpit-tuner/
-├── payload -> payload-1.0.0        the swap point: one rename(2), safe against a live Cockpit
-├── payload-1.0.0/                  immutable once written; nothing writes inside it
+├── payload -> payload-<version>    the swap point: one rename(2), safe against a live Cockpit
+├── payload-<version>/              immutable once written; nothing writes inside it
 │   ├── index.html  *.js  *.css  *.json    the page files
 │   ├── bin/                        tuner-snapshot.py, tuner-crawl.py — run by the unit, served to nobody
 │   ├── systemd/                    *.service.in, *.timer

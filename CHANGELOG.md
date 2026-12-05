@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1 - 2026-12-04
+
+Documentation and wording fixes.
+
+- README: Install is now the `deploy.sh` flow (it was a symlink into the
+  author's home directory); the plugin is described accurately (browse/compare
+  for everyone, apply and undo for administrators) instead of "read-only"; the
+  version examples no longer pin a stale 1.0.0.
+- Setting descriptions no longer name the original development host.
+
 ## 1.1.0 - 2026-11-16
 
 Conntrack tunables, after edt1 lost all networking 2026-11-14 08:25 to 11-15

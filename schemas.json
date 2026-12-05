@@ -1432,13 +1432,13 @@
         {
             "id": "net.netfilter.nf_conntrack_max",
             "title": "net.netfilter.nf_conntrack_max (connection-tracking table size)",
-            "description": "Maximum entries in the netfilter connection-tracking table. Kernel default is derived from RAM (262144 on edt1). When the table is full the kernel logs 'nf_conntrack: table full, dropping packet' and NEW connections silently fail (existing flows keep working) - this took edt1's networking down 2026-11-14 to 11-15. Each entry costs roughly 300 bytes, so 1048576 is about 300 MB worst case. Watch net.netfilter.nf_conntrack_count against this value. net.netfilter.* exists only once the nf_conntrack module is loaded, so persistence needs /etc/modules-load.d/nf_conntrack.conf (otherwise sysctl.d is applied before the keys exist and silently fails). Ordering: the tuner's 95-cockpit-tuner.conf sorts after other sysctl.d files (e.g. 90-conntrack.conf) and wins.",
+            "description": "Maximum entries in the netfilter connection-tracking table. Kernel default is derived from RAM (262144 on a typical host). When the table is full the kernel logs 'nf_conntrack: table full, dropping packet' and NEW connections silently fail (existing flows keep working) - a leaked-connection pile-up has taken a host's networking down this way. Each entry costs roughly 300 bytes, so 1048576 is about 300 MB worst case. Watch net.netfilter.nf_conntrack_count against this value. net.netfilter.* exists only once the nf_conntrack module is loaded, so persistence needs /etc/modules-load.d/nf_conntrack.conf (otherwise sysctl.d is applied before the keys exist and silently fails). Ordering: the tuner's 95-cockpit-tuner.conf sorts after other sysctl.d files (e.g. 90-conntrack.conf) and wins.",
             "group": "safe",
             "category": "network",
             "risk": "low",
             "source": "https://docs.kernel.org/networking/nf_conntrack-sysctl.html",
             "default": "262144 (RAM-derived; varies by host)",
-            "recommended": "1048576 (edt1; ~300 MB worst case)",
+            "recommended": "1048576 (~300 MB worst case)",
             "range": {
                 "min": 65536,
                 "max": 4194304
@@ -1460,7 +1460,7 @@
         {
             "id": "net.netfilter.nf_conntrack_tcp_timeout_established",
             "title": "net.netfilter.nf_conntrack_tcp_timeout_established (seconds)",
-            "description": "How long an idle ESTABLISHED TCP flow keeps its conntrack slot. Kernel default 432000 (5 days) lets a leaked idle connection (for example a pod-agent leak of idle connections to :8444) hold slots until the table fills. 86400 (1 day) bounds that. Trade-off: long-idle legitimate TCP flows without keepalives that pass through NAT/stateful firewall rules may be dropped after this time. net.netfilter.* exists only once the nf_conntrack module is loaded, so persistence needs /etc/modules-load.d/nf_conntrack.conf (otherwise sysctl.d is applied before the keys exist and silently fails). Ordering: the tuner's 95-cockpit-tuner.conf sorts after other sysctl.d files (e.g. 90-conntrack.conf) and wins.",
+            "description": "How long an idle ESTABLISHED TCP flow keeps its conntrack slot. Kernel default 432000 (5 days) lets a leaked idle connection (for example an application leaking idle connections) hold slots until the table fills. 86400 (1 day) bounds that. Trade-off: long-idle legitimate TCP flows without keepalives that pass through NAT/stateful firewall rules may be dropped after this time. net.netfilter.* exists only once the nf_conntrack module is loaded, so persistence needs /etc/modules-load.d/nf_conntrack.conf (otherwise sysctl.d is applied before the keys exist and silently fails). Ordering: the tuner's 95-cockpit-tuner.conf sorts after other sysctl.d files (e.g. 90-conntrack.conf) and wins.",
             "group": "safe",
             "category": "network",
             "risk": "low",
