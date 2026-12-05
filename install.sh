@@ -95,7 +95,7 @@ SRC="$(cd -- "$(dirname -- "$SELF")" && pwd)"
 VERSION="$(cat "$SRC/VERSION" 2>/dev/null || echo 0.0.0)"
 
 # The install root is the payload's parent: /opt/cockpit-tuner for
-# /opt/cockpit-tuner/payload-1.0.0. .env is a SIBLING of the payload, never a
+# /opt/cockpit-tuner/payload-<version>. .env is a SIBLING of the payload, never a
 # child of it, which is the only way "seed .env in the install path" and
 # "an upgrade never touches operator config" can both be true (section 1.3).
 ROOT="$(cd -- "$SRC/.." && pwd)"
